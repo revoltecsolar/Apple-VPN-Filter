@@ -1,0 +1,49 @@
+name: Build iOS App
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-14
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: |
+          if ! command -v xcodegen &> /dev/null; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (Simulator, ohne Signierung)
+        run: |
+          set -o pipefail
+          xcodebuild \
+            -project AppleVPNFilter.xcodeproj \
+            -scheme AppleVPNFilter \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            build 2>&1 | tee build/build.log | tail -40
+
+      - name: Pack artifact
+        run: |
+          APP=$(find build/DerivedData/Build/Products -name "AppleVPNFilter.app" -type d | head -1)
+          echo "App: $APP"
+          cd "$(dirname "$APP")"
+          zip -qr "$GITHUB_WORKSPACE/AppleVPNFilter-simulator.zip" "$(basename "$APP")"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: applevpnfilter-simulator
+          path: AppleVPNFilter-simulator.zip

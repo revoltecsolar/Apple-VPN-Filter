@@ -1,0 +1,67 @@
+name: AppleVPNFilter
+options:
+  bundleIdPrefix: com.revoltecsolar
+  deploymentTarget:
+    iOS: "16.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    CODE_SIGN_STYLE: Automatic
+    IPHONEOS_DEPLOYMENT_TARGET: "16.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    ENABLE_USER_SCRIPT_SANDBOXING: "YES"
+targets:
+  AppleVPNFilter:
+    type: application
+    platform: iOS
+    sources:
+      - path: AppleVPNFilter
+      - path: Shared
+    dependencies:
+      - target: PacketFilterExtension
+        embed: true
+    entitlements:
+      path: AppleVPNFilter/AppleVPNFilter.entitlements
+    info:
+      path: AppleVPNFilter/Info.plist
+      properties:
+        CFBundleDisplayName: Apple VPN Filter
+        CFBundleShortVersionString: "1.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.revoltecsolar.applevpnfilter
+        CODE_SIGN_ENTITLEMENTS: AppleVPNFilter/AppleVPNFilter.entitlements
+  PacketFilterExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: PacketFilterExtension
+      - path: Shared
+    entitlements:
+      path: PacketFilterExtension/PacketFilterExtension.entitlements
+    info:
+      path: PacketFilterExtension/Info.plist
+      properties:
+        CFBundleDisplayName: Apple VPN Filter Extension
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.networkextension.packet-tunnel
+          NSExtensionPrincipalClass: "$(PRODUCT_MODULE_NAME).PacketTunnelProvider"
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.revoltecsolar.applevpnfilter.PacketFilter
+        CODE_SIGN_ENTITLEMENTS: PacketFilterExtension/PacketFilterExtension.entitlements
+schemes:
+  AppleVPNFilter:
+    build:
+      targets:
+        AppleVPNFilter: all
+        PacketFilterExtension: all
+    run:
+      config: Debug
